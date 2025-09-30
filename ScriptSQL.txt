@@ -1,0 +1,149 @@
+-- ========================================
+-- EJEMPLO COMPLETO: TODAS LAS RELACIONES
+-- ========================================
+
+-- 1. HERENCIA (Flecha triangular blanca, sin cardinalidades)
+CREATE TABLE Persona(
+    persona_id int not null,
+    nombre varchar(250) not null,
+    apellido varchar(250) not null,
+    fecha_nacimiento date not null,
+	
+	persona_id_2 int not null,
+    PRIMARY KEY (persona_id)
+FOREIGN KEY (persona_id_2) REFERENCES Persona(persona_id)
+);
+
+CREATE TABLE Doctor(
+    persona_id int not null,
+    especialidad varchar(250) not null,
+    licencia varchar(100) not null,
+    PRIMARY KEY (persona_id),
+    FOREIGN KEY (persona_id) REFERENCES Persona(persona_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE Paciente(
+    persona_id int not null,
+    numero_seguro varchar(50) not null,
+    tipo_sangre varchar(5),
+    PRIMARY KEY (persona_id),
+    FOREIGN KEY (persona_id) REFERENCES Persona(persona_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- 2. COMPOSICIÓN (Rombo negro, línea verde, cardinalidades verdes)
+CREATE TABLE Casa(
+    ID int not null,
+    direccion varchar(300) not null,
+    PRIMARY KEY (ID)
+);
+
+CREATE TABLE Habitacion(
+    ID int not null,
+    nombre varchar(100) not null,
+    Casa_ID int not null,
+    PRIMARY KEY (ID, Casa_ID),
+    FOREIGN KEY (Casa_ID) REFERENCES Casa(ID)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+-- 3. AGREGACIÓN (Rombo blanco, línea verde, cardinalidades verdes)
+CREATE TABLE Departamento(
+    ID int not null,
+    nombre varchar(250) not null,
+    presupuesto decimal(10,2),
+    PRIMARY KEY (ID)
+);
+
+CREATE TABLE Empleado(
+    ID int not null,
+    nombre varchar(250) not null,
+    salario decimal(8,2),
+    Departamento_ID int,
+    PRIMARY KEY (ID, Departamento_ID),
+    FOREIGN KEY (Departamento_ID) REFERENCES Departamento(ID)
+);
+
+-- 4. FK NORMAL 1:N (Flecha dorada, cardinalidades N -> 1)
+CREATE TABLE Cliente(
+    ID int not null,
+    nombre varchar(250) not null,
+    email varchar(200),
+    PRIMARY KEY (ID)
+);
+
+CREATE TABLE Pedido(
+    ID int not null,
+    fecha date not null,
+    total decimal(10,2) not null,
+    Cliente_ID int not null,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (Cliente_ID) REFERENCES Cliente(ID)
+);
+
+-- 5. FK NORMAL OPCIONAL 1:0..1 (Flecha dorada, cardinalidades N -> 0..1)
+CREATE TABLE Pais(
+    ID int not null,
+    nombre varchar(100) not null,
+    continente varchar(50),
+    PRIMARY KEY (ID)
+);
+
+CREATE TABLE Ciudad(
+    ID int not null,
+    nombre varchar(100) not null,
+    poblacion int,
+    Pais_ID int,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (Pais_ID) REFERENCES Pais(ID)
+);
+
+-- 6. TABLA INTERMEDIA (Púrpura, Many-to-Many)
+CREATE TABLE Estudiante(
+    ID int not null,
+    nombre varchar(250) not null,
+    carrera varchar(100),
+    PRIMARY KEY (ID)
+);
+
+CREATE TABLE Materia(
+    ID int not null,
+    nombre varchar(200) not null,
+    creditos int not null,
+    PRIMARY KEY (ID)
+);
+
+CREATE TABLE Inscripcion(
+    Estudiante_ID int not null,
+    Materia_ID int not null,
+    fecha_inscripcion date not null,
+    calificacion decimal(4,2),
+    PRIMARY KEY (Estudiante_ID, Materia_ID),
+    FOREIGN KEY (Estudiante_ID) REFERENCES Estudiante(ID),
+    FOREIGN KEY (Materia_ID) REFERENCES Materia(ID)
+);
+
+-- 7. MÚLTIPLES RELACIONES EN UNA TABLA
+CREATE TABLE Hospital(
+    ID int not null,
+    nombre varchar(200) not null,
+    direccion varchar(300),
+    PRIMARY KEY (ID)
+);
+
+CREATE TABLE Cita(
+    ID int not null,
+    fecha_hora datetime not null,
+    motivo varchar(500),
+    Doctor_persona_id int not null,
+    Paciente_persona_id int not null,
+    Hospital_ID int,
+    PRIMARY KEY (ID),
+    FOREIGN KEY (Doctor_persona_id) REFERENCES Doctor(persona_id),
+    FOREIGN KEY (Paciente_persona_id) REFERENCES Paciente(persona_id),
+    FOREIGN KEY (Hospital_ID) REFERENCES Hospital(ID)
+);
